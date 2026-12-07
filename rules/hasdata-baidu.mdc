@@ -1,0 +1,52 @@
+---
+description: How to pull Baidu search results, ads, the AI answer and answer boxes through the HasData MCP server
+alwaysApply: false
+---
+
+# Baidu through HasData
+
+One tool, `hasdata_baidu_serp_getBaiduSearchResults`, and it takes `q`. Everything else narrows which page Baidu returns.
+
+## Writing the query
+
+Search in the language of the pages you want. The tool description says Chinese-language queries return the fullest results and answer boxes, and an English query returned mostly English-language pages.
+
+`site`, `fileType` and `searchIn` are written into `q` for you as `site:`, `filetype:`, `intitle:` and `inurl:`. The same operators work typed into `q`. Use one route per filter.
+
+Do not rely on `-` to exclude a word, because Baidu ignores it. Do not rely on quotes for an exact phrase either, because Baidu matches them loosely. Filter the results yourself when either matters.
+
+## Dates
+
+`timePeriod` takes `day`, `week`, `month` or `year`. `dateFrom` and `dateTo` take `yyyy-MM-dd`, cover whole days in Beijing time, and win over `timePeriod` when both are sent. Any other date format is rejected with a 422.
+
+## Paging
+
+`page` runs from 1 to 76 and `num` from 1 to 20. Values outside those ranges are rejected with a 422, so do not probe for a bigger page.
+
+`position` restarts at 1 in every response, and neighbouring pages can repeat a result. Deduplicate by `link` when merging and keep a running count for the absolute rank. `num` is a ceiling. A default page carries 8 to 10 organic results, and `num: 20` returned 18.
+
+## Reading the payload
+
+The parsed page sits under `json` in the tool result. `organicResults`, `pagination`, `searchInformation` and `requestMetadata` have been on every page so far. `ads`, `aiOverview`, `answerBox`, `relatedSearches`, `peopleAlsoSearchFor` and `topSearches` are absent when the page has none, so test for the key before reading it.
+
+Only `position`, `title` and `link` are guaranteed on an organic result. `source`, `snippet` and `date` are optional, and `date` is Baidu's display text, either `2024年1月29日` or a relative form such as `3小时前`.
+
+Baidu's own cards, among them Baike, Tieba, Wenku, images and maps, are entries in `organicResults`. When the user asks which sites rank, say which entries are Baidu properties and do not count them as independent sites.
+
+Most links are the real destination URL. Some Baidu cards carry a `baidu.com/link?url=` redirect, and a few links are percent-encoded in GBK, so a strict UTF-8 decode can throw.
+
+`aiOverview` is not one string. The answer sits in `textBlocks`, typed as `paragraph`, `heading`, `list` and `table`. `references` comes with some answers only, so report that no references came back when the key is missing.
+
+`answerBox` has a `type`, one of `weather`, `calculator`, `currencyConverter` or `dictionary` in what we have seen, and the other fields depend on it. Read `type` first.
+
+`topSearches` is Baidu's hot-search list and is unrelated to the query. Never present it as related topics. Use `relatedSearches` and `peopleAlsoSearchFor` for that.
+
+An ad carries only `position`, `title` and `link`, and the link is the advertiser's click URL. Name advertisers by the host of that link.
+
+A nonsense query still returns a full page of loose matches. Check titles against the query before reporting that something ranks.
+
+Each successful call spends 10 credits from the connected account, so run the query once and work from the payload instead of searching again per field.
+
+## Resources
+
+The server also serves resources that spell out the accepted values of every parameter that takes a fixed list, each one at `hasdata://baidu/<parameter>`. Reading one spends no credits, which beats discovering the vocabulary from a rejected call. Listing them needs no API key either, so a client can read them before the user has connected an account.

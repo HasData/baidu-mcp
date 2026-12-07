@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hasdata-baidu-mcp",
+  "version": "1.0.0",
+  "description": "Baidu MCP server for Cursor. Baidu search results with ads, the AI answer and answer boxes, filtered by site, file type and date, as structured JSON. Remote MCP server hosted by HasData, connects over streamable HTTP with your HasData API key.",
+  "author": {
+    "name": "HasData",
+    "url": "https://hasdata.com"
+  },
+  "homepage": "https://docs.hasdata.com/apis/baidu/serp",
+  "repository": "https://github.com/HasData/baidu-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "baidu",
+    "baidu-mcp",
+    "baidu-search",
+    "serp",
+    "search-engine",
+    "seo",
+    "model-context-protocol",
+    "hasdata",
+    "scraper"
+  ],
+  "logo": "https://hasdata.com/favicon.svg"
+}
